@@ -88,6 +88,25 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Profil güncellenince ekranlarda görünen ad da değişsin; token aynı kalır.
+  Future<void> adSoyadGuncelle(String adSoyad) async {
+    final eski = _oturum;
+    if (eski == null) return;
+    _oturum = Oturum(
+      token: eski.token,
+      bitisZamani: eski.bitisZamani,
+      email: eski.email,
+      adSoyad: adSoyad,
+      roller: eski.roller,
+    );
+    notifyListeners();
+    try {
+      await _tokenStore.kaydet(_oturum!);
+    } catch (_) {
+      // Kaydedilemese de bellekteki oturum güncel; bir sonraki girişte düzelir.
+    }
+  }
+
   void _oturumuAc(Oturum oturum) {
     _oturum = oturum;
     _api.tokenAyarla(oturum.token);
