@@ -371,3 +371,37 @@ Content-Type: application/json
 {
   "qrKod": "DESKFLOW-S1-M01"
 }
+
+### ---------- Boş masalar ve raporlar ----------
+# Tarihi yarın ya da bugünün ilerisi, saatleri salonun açık olduğu saatler olarak değiştirin.
+
+### 44) Boş masalar (öğrenci) -> 200, her masada salonAd ve kat var
+GET {{api}}/api/masalar/bos?tarih=2026-12-08&baslangic=10:00&bitis=12:00
+Authorization: Bearer {{giris.response.body.token}}
+
+### 45) Filtreli boş masalar: 1. salon, prizli ve sessiz -> 200
+GET {{api}}/api/masalar/bos?tarih=2026-12-08&baslangic=10:00&bitis=12:00&salonId=1&prizli=true&sessiz=true
+Authorization: Bearer {{giris.response.body.token}}
+
+### 46) Saatler geçersiz (bitiş başlangıçtan önce) -> 400 { mesaj }
+GET {{api}}/api/masalar/bos?tarih=2026-12-08&baslangic=12:00&bitis=10:00
+Authorization: Bearer {{giris.response.body.token}}
+
+### 47) Tarih/saat eksik -> 400 { mesaj }
+GET {{api}}/api/masalar/bos?salonId=1
+Authorization: Bearer {{giris.response.body.token}}
+
+### 48) Token olmadan -> 401 dönmeli
+GET {{api}}/api/masalar/bos?tarih=2026-12-08&baslangic=10:00&bitis=12:00
+
+### 49) Rapor özeti (yönetici) -> 200: günlük sayılar, salon dağılımı, gelmeme oranı
+GET {{api}}/api/raporlar/ozet?gun=7
+Authorization: Bearer {{yoneticiGiris.response.body.token}}
+
+### 50) Rapor özeti, öğrenci token'ıyla -> 403 dönmeli
+GET {{api}}/api/raporlar/ozet?gun=7
+Authorization: Bearer {{giris.response.body.token}}
+
+### 51) Rapor, geçersiz gün sayısı -> 400 { mesaj }
+GET {{api}}/api/raporlar/ozet?gun=0
+Authorization: Bearer {{yoneticiGiris.response.body.token}}

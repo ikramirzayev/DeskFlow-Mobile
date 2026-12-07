@@ -112,6 +112,13 @@ Yeni migration gerekmez; `Rezervasyon` tablosu ilk migration'da vardır.
 
 Check-in penceresi başlangıçtan 15 dk önce ile 15 dk sonra arasıdır. `DurumGuncelleyici` her dakika: başlangıcından 15 dk geçmiş ve check-in yapılmamış rezervasyonları `Gelmedi`, bitişi geçmiş `Aktif` rezervasyonları `Tamamlandi` yapar.
 
+### Boş masa ve rapor uç noktaları
+
+| Yöntem | Adres | Yetki | Açıklama |
+|---|---|---|---|
+| GET | `/api/masalar/bos?tarih=2026-12-08&baslangic=10:00&bitis=12:00&salonId=&prizli=&sessiz=` | Giriş yapmış herkes | Seçilen saatte boş masalar (salon adı ve kat ile). Kurallar rezervasyonla aynıdır: aktif masa/salon, salon çalışma saati, çakışma yok. `tarih`, `baslangic`, `bitis` zorunlu; saatler geçersizse 400 `{"mesaj":"..."}` |
+| GET | `/api/raporlar/ozet?gun=7` | Yönetici | Son N gün (1–90): günlük rezervasyon sayıları, salon dağılımı, gelmeme oranı, en yoğun saat. İptal edilenler hariç. Öğrenci için 403 |
+
 ### Migration ve çalıştırma
 
 ```bash

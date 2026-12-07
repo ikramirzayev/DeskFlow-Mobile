@@ -8,6 +8,7 @@ import '../screens/main_shell.dart';
 import '../models/masa.dart';
 import '../screens/masa_form_screen.dart';
 import '../screens/masa_yonetim_screen.dart';
+import '../screens/rapor_screen.dart';
 import '../models/salon.dart';
 import '../screens/register_screen.dart';
 import '../screens/salon_form_screen.dart';
@@ -31,6 +32,7 @@ abstract final class Adresler {
   static const salonEkle = '/yonetim/salonlar/yeni';
   static String salonDuzenle(int salonId) => '/yonetim/salonlar/$salonId';
   static const masaYonetimi = '/yonetim/masalar';
+  static const raporlar = '/yonetim/raporlar';
   static const masaEkle = '/yonetim/masalar/yeni';
   static String masaDuzenle(int masaId) => '/yonetim/masalar/$masaId';
   static const checkIn = '/checkin';
@@ -141,6 +143,10 @@ GoRouter routerOlustur(AuthProvider auth) {
                 SalonFormScreen(salon: state.extra as Salon?),
           ),
         ],
+      ),
+      GoRoute(
+        path: Adresler.raporlar,
+        builder: (context, state) => const RaporScreen(),
       ),
       GoRoute(
         path: Adresler.masaYonetimi,
