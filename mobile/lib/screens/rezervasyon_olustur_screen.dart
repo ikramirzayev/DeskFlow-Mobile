@@ -7,8 +7,15 @@ import 'package:flutter/material.dart';
 
 class RezervasyonOlusturScreen extends StatefulWidget {
   final int masaId;
+  final DateTime? baslangic;
+  final DateTime? bitis;
 
-  const RezervasyonOlusturScreen({super.key, required this.masaId});
+  const RezervasyonOlusturScreen({
+    super.key,
+    required this.masaId,
+    this.baslangic,
+    this.bitis,
+  });
 
   @override
   State<RezervasyonOlusturScreen> createState() =>
@@ -20,6 +27,17 @@ class _RezervasyonOlusturScreenState extends State<RezervasyonOlusturScreen> {
   TimeOfDay? _baslangic;
   TimeOfDay? _bitis;
   bool _gonderiliyor = false;
+  @override
+  void initState() {
+    super.initState();
+    final b = widget.baslangic;
+    final s = widget.bitis;
+    if (b != null) {
+      _tarih = b;
+      _baslangic = TimeOfDay.fromDateTime(b);
+    }
+    if (s != null) _bitis = TimeOfDay.fromDateTime(s);
+  }
 
   void _mesajGoster(String mesaj) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mesaj)));

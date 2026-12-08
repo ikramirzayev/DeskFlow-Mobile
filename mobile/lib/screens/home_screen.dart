@@ -57,7 +57,16 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('DeskFlow')),
+      appBar: AppBar(
+        title: const Text('DeskFlow'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: 'Boş masa ara',
+            onPressed: () => context.push(Adresler.masaAra),
+          ),
+        ],
+      ),
       body: _govde(),
     );
   }

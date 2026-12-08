@@ -17,6 +17,7 @@ import '../screens/splash_screen.dart';
 import '../screens/masa_detay_screen.dart';
 import '../screens/masa_list_screen.dart';
 import '../screens/rezervasyon_olustur_screen.dart';
+import '../screens/bos_masa_ara_screen.dart';
 
 /// Uygulamanın bütün adresleri.
 abstract final class Adresler {
@@ -36,6 +37,7 @@ abstract final class Adresler {
   static const masaEkle = '/yonetim/masalar/yeni';
   static String masaDuzenle(int masaId) => '/yonetim/masalar/$masaId';
   static const checkIn = '/checkin';
+  static const masaAra = '/masa-ara';
 }
 
 /// Oturum durumuna göre gidilmek istenen adresin yerine nereye gidileceğini söyler.
@@ -113,7 +115,12 @@ GoRouter routerOlustur(AuthProvider auth) {
             path: 'rezervasyon',
             builder: (context, state) {
               final masaId = int.parse(state.pathParameters['masaId']!);
-              return RezervasyonOlusturScreen(masaId: masaId);
+              final saatler = state.extra as (DateTime, DateTime)?;
+              return RezervasyonOlusturScreen(
+                masaId: masaId,
+                baslangic: saatler?.$1,
+                bitis: saatler?.$2,
+              );
             },
           ),
         ],
@@ -122,6 +129,10 @@ GoRouter routerOlustur(AuthProvider auth) {
       GoRoute(
         path: Adresler.checkIn,
         builder: (context, state) => const CheckInScreen(),
+      ),
+      GoRoute(
+        path: Adresler.masaAra,
+        builder: (context, state) => const BosMasaAraScreen(),
       ),
       // /yonetim ile başlayan adresler oturumYonlendirmesi'nde sadece yöneticiye açık.
       GoRoute(
