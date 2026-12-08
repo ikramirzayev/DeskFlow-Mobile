@@ -26,6 +26,12 @@ class YonetimScreen extends StatelessWidget {
             aciklama: 'Masa ekle; priz, sessiz bölge ve QR bilgisini düzenle.',
             onTap: () => context.push(Adresler.masaYonetimi),
           ),
+          _YonetimKarti(
+            ikon: Icons.bar_chart_outlined,
+            baslik: 'Raporlar',
+            aciklama: 'Günlük rezervasyonlar, salon dağılımı, gelmeme oranı ve en yoğun saat.',
+            onTap: () => context.push(Adresler.raporlar),
+          ),
         ],
       ),
     );

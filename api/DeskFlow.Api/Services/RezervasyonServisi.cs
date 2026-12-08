@@ -19,6 +19,18 @@ public class RezervasyonSonucu
         new() { Basarili = false, Hata = hata, Cakisma = cakisma };
 }
 
+public class BosMasaSonucu
+{
+    public string? Hata { get; private init; }
+    public List<Masa> Masalar { get; private init; } = new();
+
+    public bool Basarili => Hata is null;
+
+    public static BosMasaSonucu Tamam(List<Masa> masalar) => new() { Masalar = masalar };
+
+    public static BosMasaSonucu Hatali(string hata) => new() { Hata = hata };
+}
+
 public enum IptalSonucu
 {
     Tamam,
@@ -139,6 +151,13 @@ public class RezervasyonServisi
             return "Bu masa şu anda rezervasyona kapalı.";
         }
 
+        return ZamanKurallariniKontrolEt(baslangic, bitis, simdi)
+            ?? SalonSaatiniKontrolEt(masa.Salon, baslangic, bitis);
+    }
+
+    /// Masadan bağımsız zaman kuralları (süre, gün sınırı, geçmiş). Hata yoksa null döner.
+    public static string? ZamanKurallariniKontrolEt(DateTime baslangic, DateTime bitis, DateTime simdi)
+    {
         if (bitis <= baslangic)
         {
             return "Bitiş saati başlangıç saatinden sonra olmalıdır.";
@@ -170,14 +189,69 @@ public class RezervasyonServisi
             return $"Rezervasyon en fazla {EnFazlaSaat} saat olabilir.";
         }
 
-        var acilis = masa.Salon.AcilisSaati;
-        var kapanis = masa.Salon.KapanisSaati;
+        return null;
+    }
+
+    /// Saat aralığı salonun açılış-kapanış saatleri içinde mi? Hata yoksa null döner.
+    public static string? SalonSaatiniKontrolEt(Salon salon, DateTime baslangic, DateTime bitis)
+    {
+        var acilis = salon.AcilisSaati;
+        var kapanis = salon.KapanisSaati;
         if (TimeOnly.FromDateTime(baslangic) < acilis || TimeOnly.FromDateTime(bitis) > kapanis)
         {
             return $"Salon {acilis:HH\\:mm} – {kapanis:HH\\:mm} saatleri arasında açıktır.";
         }
 
         return null;
+    }
+
+    /// Verilen saat aralığında boş olan masaları döner (yerel saat). Saatler geçersizse hata mesajı döner.
+    /// Kurallar OlusturAsync ile aynıdır: aktif masa ve salon, salon çalışma saati, çakışan rezervasyon yok.
+    public async Task<BosMasaSonucu> BosMasalarAsync(
+        DateTime baslangic, DateTime bitis, int? salonId, bool? prizli, bool? sessiz)
+    {
+        var hata = ZamanKurallariniKontrolEt(baslangic, bitis, DateTime.Now);
+        if (hata is not null)
+        {
+            return BosMasaSonucu.Hatali(hata);
+        }
+
+        var baslangicUtc = YereldenUtc(baslangic);
+        var bitisUtc = YereldenUtc(bitis);
+
+        var doluMasaIdleri = _db.Rezervasyonlar
+            .Where(r => (r.Durum == RezervasyonDurumu.Beklemede || r.Durum == RezervasyonDurumu.Aktif) &&
+                        r.Baslangic < bitisUtc && baslangicUtc < r.Bitis)
+            .Select(r => r.MasaId);
+
+        var sorgu = _db.Masalar
+            .AsNoTracking()
+            .Include(m => m.Salon)
+            .Where(m => m.AktifMi && m.Salon.AktifMi && !doluMasaIdleri.Contains(m.Id));
+
+        if (salonId is not null)
+        {
+            sorgu = sorgu.Where(m => m.SalonId == salonId);
+        }
+        if (prizli is not null)
+        {
+            sorgu = sorgu.Where(m => m.PrizliMi == prizli);
+        }
+        if (sessiz is not null)
+        {
+            sorgu = sorgu.Where(m => m.SessizBolgeMi == sessiz);
+        }
+
+        var masalar = await sorgu
+            .OrderBy(m => m.Salon.Kat).ThenBy(m => m.Salon.Ad).ThenBy(m => m.MasaNo)
+            .ToListAsync();
+
+        // Salon çalışma saati dışında kalan salonların masaları listeye girmez.
+        masalar = masalar
+            .Where(m => SalonSaatiniKontrolEt(m.Salon, baslangic, bitis) is null)
+            .ToList();
+
+        return BosMasaSonucu.Tamam(masalar);
     }
 
     public static DateTime YereldenUtc(DateTime yerel) =>
