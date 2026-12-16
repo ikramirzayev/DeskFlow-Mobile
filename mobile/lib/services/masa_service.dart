@@ -14,7 +14,7 @@ class MasaService {
     try {
       final cevap = await _api.dio.get(
         '/api/masalar',
-        queryParameters: {if (salonId != null) 'salonId': salonId},
+        queryParameters: {'salonId': ?salonId},
       );
       final liste = cevap.data as List<dynamic>;
       return liste
