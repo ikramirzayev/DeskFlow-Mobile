@@ -119,6 +119,19 @@ Check-in penceresi başlangıçtan 15 dk önce ile 15 dk sonra arasıdır. `Duru
 | GET | `/api/masalar/bos?tarih=2026-12-08&baslangic=10:00&bitis=12:00&salonId=&prizli=&sessiz=` | Giriş yapmış herkes | Seçilen saatte boş masalar (salon adı ve kat ile). Kurallar rezervasyonla aynıdır: aktif masa/salon, salon çalışma saati, çakışma yok. `tarih`, `baslangic`, `bitis` zorunlu; saatler geçersizse 400 `{"mesaj":"..."}` |
 | GET | `/api/raporlar/ozet?gun=7` | Yönetici | Son N gün (1–90): günlük rezervasyon sayıları, salon dağılımı, gelmeme oranı, en yoğun saat. İptal edilenler hariç. Öğrenci için 403 |
 
+### Demo verisi (isteğe bağlı, sunum için)
+
+Mobil sunumda Rezervasyonlarım, Profil ve Raporlar ekranları dolu görünsün diye örnek veri yüklenebilir. Şifre ayarını yapın (en az 6 karakter, bir rakam ve bir küçük harf içermeli):
+
+```bash
+cd api/DeskFlow.Api
+dotnet user-secrets set "Demo:Sifre" "demo123"
+```
+
+API **sadece Development ortamında** ve `Rezervasyonlar` tablosu **boşsa** şunları ekler: 3 öğrenci hesabı (`ayse.yilmaz@`, `mehmet.demir@`, `zeynep.kaya@ogr.deskflow.local`; şifre `Demo:Sifre`), son 6 güne yayılmış 24 geçmiş rezervasyon (Tamamlandi, Gelmedi, Iptal; tamamlananlarda check-in kaydı), bugün için biri şu an `Aktif`, ikisi sonraya `Beklemede` rezervasyon. Demo şifresi depoya konmaz; `Demo:Sifre` yoksa hiçbir şey eklenmez. Mobil uygulamaya bu hesaplarla giriş yapılabilir.
+
+Veriyi sıfırlamak için: `dotnet ef database drop`, `dotnet ef database update`, `dotnet run`.
+
 ### Migration ve çalıştırma
 
 ```bash
