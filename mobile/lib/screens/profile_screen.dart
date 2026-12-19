@@ -150,6 +150,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ),
                     ),
+                  if (_hata != null)
+                    TextButton(
+                      onPressed: _yukle,
+                      child: const Text('Tekrar dene'),
+                    ),
                   const SizedBox(height: 24),
                   FilledButton.icon(
                     onPressed: profil == null ? null : _duzenle,
@@ -202,10 +207,7 @@ class _OzetKartlari extends StatelessWidget {
                       '$sayi',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    Text(
-                      baslik,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+                    Text(baslik, style: Theme.of(context).textTheme.bodySmall),
                   ],
                 ),
               ),
