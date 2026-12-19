@@ -3,6 +3,7 @@ using DeskFlow.Api.Data;
 using DeskFlow.Api.Models;
 using DeskFlow.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -99,6 +100,33 @@ catch (Exception ex)
 {
     app.Logger.LogWarning(ex, "Roller oluşturulamadı. Veritabanı hazır mı? (dotnet ef database update)");
 }
+
+// Demo verisi: sadece Development'ta, Rezervasyonlar boşken ve "Demo:Sifre" ayarlıysa yüklenir.
+if (app.Environment.IsDevelopment())
+{
+    try
+    {
+        await DemoVeri.YukleAsync(app.Services);
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogWarning(ex, "Demo verisi yüklenemedi.");
+    }
+}
+
+// Beklenmeyen bir hata (ör. veritabanı kapalı) olursa: hata loglanır, istemciye sadece
+// Türkçe bir mesaj döner. Yığın izi (stack trace) dışarı sızmaz; Flutter bu mesajı ekranda gösterir.
+app.UseExceptionHandler(hataDali =>
+{
+    hataDali.Run(async context =>
+    {
+        var hata = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+        app.Logger.LogError(hata, "İşlenmeyen hata: {Yol}", context.Request.Path);
+
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        await context.Response.WriteAsJsonAsync(new { mesaj = "Sunucuda beklenmeyen bir hata oluştu. Lütfen biraz sonra tekrar deneyin." });
+    });
+});
 
 if (app.Environment.IsDevelopment())
 {

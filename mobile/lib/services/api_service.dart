@@ -61,11 +61,16 @@ class ApiService {
     }
 
     switch (hata.type) {
+      // Bağlantı hiç kurulamadı: API kapalı, adres yanlış ya da internet yok.
       case DioExceptionType.connectionTimeout:
-      case DioExceptionType.sendTimeout:
-      case DioExceptionType.receiveTimeout:
       case DioExceptionType.connectionError:
         return const ApiHatasi('Sunucuya ulaşılamıyor. API çalışıyor mu?');
+      // Bağlantı kuruldu ama cevap süresinde gelmedi.
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return const ApiHatasi('Sunucu zamanında yanıt vermedi. Lütfen tekrar deneyin.');
+      case DioExceptionType.cancel:
+        return const ApiHatasi('İstek iptal edildi.');
       default:
         break;
     }
@@ -90,14 +95,19 @@ class ApiService {
           durumKodu: kod,
         );
       case 403:
-        return ApiHatasi('Bu işlem için yetkiniz yok.', durumKodu: kod);
+        return ApiHatasi(
+          sunucuMesaji ?? 'Bu işlem için yetkiniz yok.',
+          durumKodu: kod,
+        );
       case 404:
         return ApiHatasi(sunucuMesaji ?? 'Kayıt bulunamadı.', durumKodu: kod);
       case 409:
         return ApiHatasi(sunucuMesaji ?? 'İşlem yapılamadı.', durumKodu: kod);
       default:
+        // 500 gibi durumlarda API'nin kendi mesajı varsa (UseExceptionHandler) onu göster.
         return ApiHatasi(
-          'Beklenmeyen bir hata oluştu${kod != null ? ' ($kod)' : ''}.',
+          sunucuMesaji ??
+              'Beklenmeyen bir hata oluştu${kod != null ? ' ($kod)' : ''}.',
           durumKodu: kod,
         );
     }
