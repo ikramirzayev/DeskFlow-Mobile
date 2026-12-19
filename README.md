@@ -14,6 +14,34 @@ DeskFlow; kütüphane ve çalışma salonlarındaki masaların doluluğunun kat 
 | Ali KARA | [@Ali-kara-hub](https://github.com/Ali-kara-hub) |
 | Zeynep Şevval YILDIZ | [@zyldzz](https://github.com/zyldzz) |
 
+Grup liderliği: 1–3. hafta İkram, 4–6. hafta Ali, 7–9. hafta Zeynep.
+
+## Uygulamada neler var
+
+**Öğrenci**
+- Kayıt ve giriş; oturum cihazda saklanır, token süresi dolunca otomatik çıkış
+- Salonlar ve masalar; masa detayından rezervasyon
+- Boş masa arama (tarih, saat, salon, prizli, sessiz) ve sonuçtan dolu formla rezervasyon
+- Rezervasyonlarım: yaklaşan / geçmiş sekmeleri, iptal, check-in butonu
+- QR ile check-in: kamerayla okutma ya da kodu elle girme
+- Profil: rezervasyon özeti, bilgileri düzenleme, şifre değiştirme
+
+**Yönetici** (Yönetim sekmesi yalnızca yöneticiye görünür)
+- Salon ve masa ekleme, düzenleme, silme
+- Raporlar: son 7 / 14 / 30 gün, günlük sayılar, salon dağılımı, gelmeme oranı, en yoğun saat
+
+## Mimari
+
+```
+Flutter (provider · go_router · dio)  ──HTTP + JWT──▶  ASP.NET Core Web API  ──EF Core──▶  PostgreSQL
+        mobile/lib                                         api/DeskFlow.Api                deskflow_mobile
+```
+
+- `mobile/lib/services/api_service.dart`: bütün istekler buradan geçer. Interceptor her isteğe `Authorization: Bearer <token>` ekler; token'lı bir istek 401 dönerse oturumu kapatır. Hata cevaplarını (`{"mesaj": "..."}`, doğrulama hataları, bağlantı/zaman aşımı) Türkçe mesaja çevirir.
+- `mobile/lib/providers/auth_provider.dart`: oturum durumu (başlatılıyor / giriş yapılmadı / giriş yapıldı).
+- `mobile/lib/core/router.dart`: adresler; giriş yoksa giriş ekranına, öğrenci `/yonetim` adresine giderse ana sayfaya yönlendirme.
+- API'de beklenmeyen bir hata olursa (ör. veritabanı kapalı) hata loglanır ve istemciye sadece `500 {"mesaj": "Sunucuda beklenmeyen bir hata oluştu..."}` döner.
+
 ## Depo yapısı
 
 ```
@@ -132,6 +160,16 @@ API **sadece Development ortamında** ve `Rezervasyonlar` tablosu **boşsa** şu
 
 Veriyi sıfırlamak için: `dotnet ef database drop`, `dotnet ef database update`, `dotnet run`.
 
+### Profil uç noktaları
+
+Hepsi giriş (token) gerektirir.
+
+| Yöntem | Adres | Açıklama |
+|---|---|---|
+| GET | `/api/profil` | Ad, soyad, öğrenci no, e-posta, roller ve rezervasyon özeti (toplam, yaklaşan, tamamlanan, gelinmeyen, iptal) |
+| PUT | `/api/profil` | Gövde: `{"ad":"...","soyad":"...","ogrenciNo":"23290067"}`. 200 ve güncel profil. Öğrenci no başka hesapta ise 409, kurala uymuyorsa 400 |
+| POST | `/api/profil/sifre` | Gövde: `{"mevcutSifre":"...","yeniSifre":"..."}`. 204. Mevcut şifre yanlışsa ya da yeni şifre kurallara uymuyorsa 400 ve Türkçe mesaj |
+
 ### Migration ve çalıştırma
 
 ```bash
@@ -181,6 +219,18 @@ Gerçek cihazda telefon ve bilgisayar aynı Wi-Fi ağında olmalıdır; bilgisay
 flutter analyze
 flutter test
 ```
+
+Testler gerçek sunucuya gitmez: `test/yardimcilar.dart` içindeki sahte HTTP bağlantısı (`KaydedenAdapter`) giden isteği kaydeder ve istenen cevabı döner. Test edilenler: giriş ve oturum, yönlendirme kuralları, salon/masa yönetimi, QR check-in, profil ve şifre, 401'de otomatik çıkış, 500 / bağlantı hatası / zaman aşımı mesajları.
+
+### Ekran görüntüleri
+
+| Giriş | Boş masa arama | QR check-in |
+|---|---|---|
+| ![Giriş](docs/ekranlar/giris.png) | ![Masa arama](docs/ekranlar/masa-ara.png) | ![Check-in](docs/ekranlar/checkin.png) |
+
+| Rezervasyonlarım | Profil | Raporlar |
+|---|---|---|
+| ![Rezervasyonlarım](docs/ekranlar/rezervasyonlarim.png) | ![Profil](docs/ekranlar/profil.png) | ![Raporlar](docs/ekranlar/raporlar.png) |
 
 ---
 
