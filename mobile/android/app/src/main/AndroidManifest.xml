@@ -4,7 +4,7 @@
     <!-- QR ile check-in için kamera izni (mobile_scanner) -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <application
-        android:label="deskflow_mobile"
+        android:label="DeskFlow"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">
