@@ -199,8 +199,10 @@ API `http://localhost:5137` adresinde çalışır. Swagger: `http://localhost:51
 ```bash
 cd mobile
 flutter pub get
-flutter run
+flutter run --android-skip-build-dependency-validation
 ```
+
+> **Not:** Derleme sırasında Gradle/Android sürüm doğrulamasıyla ilgili hata alırsanız bu parametre gerekir. `mobile_scanner` gibi bir paketin Kotlin derleme hataları (`Unresolved reference ...`) görürseniz önce `flutter clean` ve `flutter pub get` çalıştırıp tekrar deneyin.
 
 Uygulama açılışta cihazda saklı bir oturum varsa doğrudan ana ekrana geçer; yoksa giriş ekranını gösterir. Giriş ve kayıt `/api/auth` uç noktalarını kullanır, JWT cihazda `flutter_secure_storage` ile şifreli saklanır.
 
