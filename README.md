@@ -52,6 +52,8 @@ DeskFlow-Mobile/
 
 Mobil uygulama veritabanına doğrudan bağlanmaz; tüm verilere `api/` içindeki Web API üzerinden erişir.
 
+Tablolar, ilişkiler ve ER diyagramı için bkz. [docs/VERITABANI.md](docs/VERITABANI.md).
+
 ## Teknolojiler
 
 | Parça | Teknoloji |
