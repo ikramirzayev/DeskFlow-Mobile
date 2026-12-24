@@ -189,7 +189,7 @@ API `http://localhost:5137` adresinde çalışır. Swagger: `http://localhost:51
 
 ### Gereksinimler
 
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) – stable kanal, **3.x** (`flutter --version` ile kontrol edin)
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) – stable kanal, **3.47.7** (`flutter --version` ile kontrol edin)
 - Android Studio ve bir Android emülatörü (ya da USB hata ayıklaması açık bir Android telefon)
 
 ### Çalıştırma
