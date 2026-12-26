@@ -238,6 +238,33 @@ Testler gerçek sunucuya gitmez: `test/yardimcilar.dart` içindeki sahte HTTP ba
 
 ---
 
+## Teknik isterler
+
+BLM4587 dönem projesi kurallarının 7. maddesindeki isterler ve projede nerede karşılandıkları:
+
+| İster | Projede nerede |
+|---|---|
+| Grubun kendi yazdığı Web API | `api/DeskFlow.Api` (ASP.NET Core Web API) |
+| Flutter (Dart) mobil uygulama | `mobile/` |
+| En az Android'de çalışır | Android emülatörü ve gerçek cihaz (`10.0.2.2` / `--dart-define=API_BASE_URL`) |
+| API ve mobil ayrı klasörlerde | `/api` ve `/mobile` |
+| PostgreSQL | Npgsql, veritabanı `deskflow_mobile`; bağlantı dizesi user-secrets'ta |
+| ORM ile erişim, migration ile oluşturma | Entity Framework Core: `Data/AppDbContext.cs`, `Migrations/` → `dotnet ef database update` |
+| En az 4–5 tablo | `Salonlar`, `Masalar`, `Rezervasyonlar`, `CheckInKayitlari` + Identity tabloları (`AspNetUsers`, `AspNetRoles`, `AspNetUserRoles` …); ayrıntı: [docs/VERITABANI.md](docs/VERITABANI.md) |
+| En az bir bire-çok ilişki | Salon 1–N Masa, Masa 1–N Rezervasyon, Kullanıcı 1–N Rezervasyon, Rezervasyon 1–N CheckInKaydi: `AppDbContext.OnModelCreating` |
+| En az bir varlık için tam CRUD | Salon (`SalonlarController`) ve Masa (`MasalarController`): GET liste, GET tek, POST, PUT, DELETE |
+| Swagger (OpenAPI) ile test | `http://localhost:5137/swagger`, JWT için **Authorize** butonu |
+| Mobil yalnızca API üzerinden erişir | Bütün istekler `mobile/lib/services/api_service.dart` (dio) üzerinden; uygulamada veritabanı bağlantısı yok |
+| CRUD işlemlerinin tamamı mobilden yapılabilir | Yönetim → Salonlar (`salon_yonetim_screen`, `salon_form_screen`) ve Yönetim → Masalar (`masa_yonetim_screen`, `masa_form_screen`): listeleme, ekleme, düzenleme, silme |
+| Mobilde form doğrulama | `validator`'lı formlar: giriş, kayıt, salon ve masa formları, profil düzenleme, şifre değiştirme, check-in kodu |
+| API'de veri doğrulama | DTO'larda Data Annotations (`KayitDto`, `GirisDto`, `SalonKaydetDto`, `MasaKaydetDto`, `RezervasyonOlusturDto`, `ProfilGuncelleDto` …); `[ApiController]` geçersiz istekte otomatik 400 döner; iş kuralları `Services/RezervasyonServisi.cs` |
+| API üzerinden giriş (JWT) | `AuthController` (`/api/auth/giris`, `/kayit`, `/ben`), `Services/TokenServisi.cs`; token cihazda `flutter_secure_storage` ile saklanır |
+| En az iki rol | `Yonetici`, `Ogrenci` (`Models/Roller.cs`, `Data/RolSeed.cs`); API'de `[Authorize(Roles = Roller.Yonetici)]` |
+| Yalnızca yöneticiye açık yönetim ekranları | Yönetim sekmesi sadece yöneticiye görünür (`main_shell.dart`), `/yonetim` adresleri `router.dart`'taki yönlendirmeyle korunur |
+| En az 5–6 ekran ve gezinme | 19 ekran (`mobile/lib/screens/`), `go_router` ile adresler ve alt menü (`NavigationBar`) |
+| Farklı ekran boyutlarında düzgün görünüm | Kaydırılabilir `ListView` / `SingleChildScrollView` düzenler, `Expanded` / `Wrap` ile esnek satırlar |
+| Gizli bilgiler depoda yok | Bağlantı dizesi, JWT anahtarı, yönetici ve demo şifresi `dotnet user-secrets` ile |
+
 ## Çalışma kuralları
 
 - Herkes kendi GitHub hesabıyla commit ve push yapar.
